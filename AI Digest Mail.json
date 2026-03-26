@@ -86,9 +86,9 @@
     },
     {
       "parameters": {
-        "fromEmail": "elfachtali.bader@gmail.com",
-        "toEmail": "elfachtali.bader@gmail.com",
-        "subject": "=Daily AI Digest From Bader: {{ $now.format('dd/MM/yyyy') }}",
+        "fromEmail": "VOTRE_EMAIL@gmail.com",
+        "toEmail": "VOTRE_EMAIL@gmail.com",
+        "subject": "=Daily AI Digest From : {{ $now.format('dd/MM/yyyy') }}",
         "html": "=<div style=\"font-family: 'Segoe UI', Arial, sans-serif; background-color: #f4f7f6; padding: 20px;\">\n  <div style=\"max-width: 600px; margin: 0 auto; background-color: #ffffff; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 10px rgba(0,0,0,0.1);\">\n    \n    <div style=\"background-color: #1a1a1a; padding: 25px; text-align: center; border-bottom: 3px solid #1a73e8;\">\n      <h1 style=\"color: #ffffff; margin: 0; font-size: 20px;\">AI STACK DIGEST</h1>\n      <p style=\"color: #1a73e8; margin: 5px 0 0 0; font-size: 12px; font-weight: bold;\">{{ $now.format('dd/MM/yyyy') }} | Casablanca Hub</p>\n    </div>\n\n    <div style=\"padding: 20px;\">\n      {{ (function() {\n          const rawText = $node[\"AI Agent\"].json.output || \"\";\n          const articles = rawText.split('|||').filter(a => a.trim().length > 10);\n          \n          return articles.map(article => {\n              const parts = article.split('###').map(p => p.trim());\n              if (parts.length < 3) return '';\n              \n              return `\n              <div style=\"margin-bottom: 25px; padding: 15px; border: 1px solid #eef2f7; border-radius: 8px; background-color: #fafbfc; border-left: 5px solid #1a73e8;\">\n                <div style=\"font-size: 16px; font-weight: bold; color: #1a1a1a; margin-bottom: 8px;\">${parts[0]}</div>\n                <p style=\"color: #555; font-size: 13px; line-height: 1.5; margin-bottom: 12px;\">${parts[1]}</p>\n                <a href=\"${parts[2]}\" style=\"display: inline-block; padding: 8px 15px; background-color: #1a73e8; color: #ffffff; text-decoration: none; border-radius: 4px; font-size: 12px; font-weight: bold;\">Consulter l'article →</a>\n              </div>`;\n          }).join('');\n      })() }}\n    </div>\n\n    <div style=\"background-color: #f8f9fa; padding: 15px; text-align: center; font-size: 10px; color: #95a5a6; border-top: 1px solid #eee;\">\n      ENGINE: n8n | AGENT: AI Agent | LOCATION: Casablanca\n    </div>\n  </div>\n</div>",
         "options": {}
       },
