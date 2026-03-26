@@ -1,0 +1,211 @@
+{
+  "name": "AI Digest Mail",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        112,
+        -64
+      ],
+      "id": "f1770b8f-2540-4f41-9c1b-7f58e107e6c6",
+      "name": "When clicking ‘Execute workflow’",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "url": "https://www.technologyreview.com/topic/artificial-intelligence/feed/",
+        "options": {
+          "customFields": ""
+        }
+      },
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.2,
+      "position": [
+        352,
+        -208
+      ],
+      "id": "96d51832-a760-494e-9f31-e1810c7770db",
+      "name": "RSS Read"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Tu es un extracteur de données strict. Je te fournis 5 articles au format JSON.\n\nTA MISSION : Pour CHAQUE article (les 5 !), génère une ligne en suivant EXACTEMENT ce schéma :\nNom de l'article ### Résumé en deux phrases ### URL de l'article |||\n\nRÈGLES CRITIQUES :\n\nNe fais pas d'introduction (pas de 'Voici le résumé...').\n\nTermine CHAQUE article par le séparateur '|||'.\n\nNe résume pas les articles entre eux, je veux 5 blocs distincts.\n\nDonnées : {{ JSON.stringify($json.data) }}",
+        "options": {
+          "systemMessage": "You are a technical assistant. Create a clean, bulleted list of news. Use bold titles and include the links. Keep summaries to one sentence."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        864,
+        -208
+      ],
+      "id": "87d737f4-eb47-489a-9695-20c9b59f87e7",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.1-flash-lite-preview",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        640,
+        64
+      ],
+      "id": "15ead445-e3b6-4d56-b6f5-e9becc391458",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "94NFDrYQXBax72Yl",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "include": "specifiedFields",
+        "options": {
+          "includeBinaries": false
+        }
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        624,
+        -208
+      ],
+      "id": "e4896554-e606-4e03-9f34-7db46ca74304",
+      "name": "Aggregate",
+      "executeOnce": false
+    },
+    {
+      "parameters": {
+        "fromEmail": "elfachtali.bader@gmail.com",
+        "toEmail": "elfachtali.bader@gmail.com",
+        "subject": "=Daily AI Digest From Bader: {{ $now.format('dd/MM/yyyy') }}",
+        "html": "=<div style=\"font-family: 'Segoe UI', Arial, sans-serif; background-color: #f4f7f6; padding: 20px;\">\n  <div style=\"max-width: 600px; margin: 0 auto; background-color: #ffffff; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 10px rgba(0,0,0,0.1);\">\n    \n    <div style=\"background-color: #1a1a1a; padding: 25px; text-align: center; border-bottom: 3px solid #1a73e8;\">\n      <h1 style=\"color: #ffffff; margin: 0; font-size: 20px;\">AI STACK DIGEST</h1>\n      <p style=\"color: #1a73e8; margin: 5px 0 0 0; font-size: 12px; font-weight: bold;\">{{ $now.format('dd/MM/yyyy') }} | Casablanca Hub</p>\n    </div>\n\n    <div style=\"padding: 20px;\">\n      {{ (function() {\n          const rawText = $node[\"AI Agent\"].json.output || \"\";\n          const articles = rawText.split('|||').filter(a => a.trim().length > 10);\n          \n          return articles.map(article => {\n              const parts = article.split('###').map(p => p.trim());\n              if (parts.length < 3) return '';\n              \n              return `\n              <div style=\"margin-bottom: 25px; padding: 15px; border: 1px solid #eef2f7; border-radius: 8px; background-color: #fafbfc; border-left: 5px solid #1a73e8;\">\n                <div style=\"font-size: 16px; font-weight: bold; color: #1a1a1a; margin-bottom: 8px;\">${parts[0]}</div>\n                <p style=\"color: #555; font-size: 13px; line-height: 1.5; margin-bottom: 12px;\">${parts[1]}</p>\n                <a href=\"${parts[2]}\" style=\"display: inline-block; padding: 8px 15px; background-color: #1a73e8; color: #ffffff; text-decoration: none; border-radius: 4px; font-size: 12px; font-weight: bold;\">Consulter l'article →</a>\n              </div>`;\n          }).join('');\n      })() }}\n    </div>\n\n    <div style=\"background-color: #f8f9fa; padding: 15px; text-align: center; font-size: 10px; color: #95a5a6; border-top: 1px solid #eee;\">\n      ENGINE: n8n | AGENT: AI Agent | LOCATION: Casablanca\n    </div>\n  </div>\n</div>",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1232,
+        -208
+      ],
+      "id": "6e96006d-4953-4587-b049-ac66e6a5985b",
+      "name": "Send an Email",
+      "webhookId": "7abef619-7898-4b1f-a2bf-5e0132b4d9da",
+      "credentials": {
+        "smtp": {
+          "id": "HFUSVwtKqQBBa7qd",
+          "name": "SMTP account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {}
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        96,
+        -320
+      ],
+      "id": "0c352d8a-4555-4f31-b9d8-c993af680e1c",
+      "name": "Schedule Trigger"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "RSS Read",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "RSS Read": {
+      "main": [
+        [
+          {
+            "node": "Aggregate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Send an Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "RSS Read",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "1da7a3f2-2395-4fad-a781-c18df9e1201d",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "22ff223842561d2e60afeedc4a5476377f0c1f6d6743cda41ac89291ad6f6000"
+  },
+  "id": "k3zKSj0ntJrl0I5c",
+  "tags": []
+}
